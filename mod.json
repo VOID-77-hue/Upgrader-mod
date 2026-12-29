@@ -1,0 +1,15 @@
+{
+  "id": "upgrader",
+  "name": "Item Upgrader",
+  "version": "1.0",
+  "author": "You",
+  "description": "Upgrader block: place it and tap it. Stake an item for a chance to get a more valuable one.",
+  "classedex": "com.upgrader.UpgraderMod",
+  "blocks": [
+    { "key": "upgrader", "name": "Upgrader", "texture": "upgrader.png", "like": "smooth_stone" }
+  ],
+  "items": [],
+  "recipes": [
+    { "result": "upgrader", "count": 1, "ingredients": [["iron_bar", 4], ["planks", 8]] }
+  ]
+}
