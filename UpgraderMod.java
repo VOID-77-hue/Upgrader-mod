@@ -1,0 +1,722 @@
+package com.upgrader;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.graphics.*;
+import android.graphics.drawable.ColorDrawable;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.Window;
+import android.widget.Toast;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+public class UpgraderMod {
+    static final String P = "com.fsilva.marcelo.lostminer.mods.";
+    // Narxlar: o'yindagi ichki nom = narx. Birinchi mos kelgan qator ishlaydi.
+    static final String[][] ITEM_PRICES = {
+        {"PICARETA_GOD", "50000"},
+        {"IGRAIL.*", "20000"},
+        {"RELIC.*", "2500"},
+        {"TREASURE", "1500"},
+        {"PEDRA_DIAMANTE", "800"},
+        {"RUBY_GEM", "500"},
+        {"EMERALD_GEM", "350"},
+        {"BARRA_GOLD", "150"},
+        {"BARRA_IRON", "60"},
+        {"BARRA_BRONZE", "30"},
+        {"CARVAO_CRU", "10"},
+        {"COIN", "5"},
+        {"OVO_.*(BOSS|REAPER|BIGFAT).*", "5000"},
+        {"OVO_(MOB|CRAB|SNAIL|TURTLE|SAPO|UND|CORPSE|MIMIC|CYCLOPE|CAVEOGRE|CURUPIRA|BIGRATO|CAPIVARA|ZOMBIE).*", "800"},
+        {"OVO(FRITO|AVESTRUZCOZ)?|OVOAVESTRUZ", "4"},
+        {"CABECA_.*BOSS.*", "4000"},
+        {"CABECA_.*", "800"},
+        {"CAIXAMOB_.*", "200"},
+        {"JETPACK2", "4000"},
+        {"JETPACK1|FLAPPY_WINGS", "2500"},
+        {"MOONGLEGGING|RUNNINGLEGGING", "1500"},
+        {"TELEPORTE.*", "1000"},
+        {"ARCO", "15"},
+        {"ARCO_PEDRA", "30"},
+        {"ARCO_COBRE", "100"},
+        {"ARCO_STEEL", "200"},
+        {"ARCO_GOLDEN", "450"},
+        {"ARCO_ESMERALDA", "1100"},
+        {"ARCO_RUBI", "1500"},
+        {"ARCO_DIMA", "2500"},
+        {"ARCO_WUT", "3000"},
+        {"ESCUDO_0", "20"},
+        {"ESCUDO_1", "80"},
+        {"ESCUDO_2", "200"},
+        {"ESCUDO_3", "450"},
+        {"ESCUDO_4", "1000"},
+        {"ESCUDO_4b", "1500"},
+        {"ESCUDO_4c", "2000"},
+        {"ESCUDO_5", "3000"},
+        {"FLECHA_[12]", "2"},
+        {"FLECHA_.*", "20"},
+        {"MAGIC_.*", "600"},
+        {"ESPADA_LEG1", "5000"},
+        {"HAMMER_.*", "120"},
+        {"HOE|SHEAR|FISHINGROD", "40"},
+        {"FISHINGROD2", "150"},
+        {"MININGHELMET|CAP_MERGULHO", "250"},
+        {"NEWHAT.*|OCULOS_SOL|CREEPERMASK", "150"},
+        {"MOCHILA.*P", "150"},
+        {"MOCHILA.*", "300"},
+        {"MINECART.*|BOATCART_EGG", "250"},
+        {"BOAT_EGG.*", "60"},
+        {"POCAO.*", "120"},
+        {"SUCO_.*|SOPA.*", "20"},
+        {"PIZZA.*|HAMBURGUER|XBURGUER|BOLO.*", "40"},
+        {"SANDUBA.*|SALADA|SASHIMI|MACARRAO.*", "25"},
+        {"CARNE.*|FRANGO.*|PORCO.*|FISH.*|.*CRAB.*|.*SNAIL.*|PERNA_SAPO.*", "10"},
+        {"APPLE|BLUEBERRY|LEMON|ORANGE|TOMATE|CENOURA|POTATO|BAKEDPOTATO|CEBOLA|ALFACE|PAO.*|COOKIES.*|CHEESE.*|COFFEE.*", "5"},
+        {"SEMENTE.*|SAPLING.*|ARBSAPLING|COGU.|TREVO|DAFODILSFLOWER|SUGARKANE", "3"},
+        {"STICK|PALHA|PAPEL", "1"},
+        {"BONE|STRING|PENA|FLINT|ARGILA|LAMA|SLIMEBALL", "4"},
+        {"BONE_MEAL|SUGAR|POLPA", "2"},
+        {"COURO.*|WOOL", "12"},
+        {"POLVORA|ENXOFRE|.*RUBBER.*", "15"},
+        {"CHIP|VIDEO|GPS|MOON_CARD|SUN_CARD", "200"},
+        {"TNT.*|GRENADE.*|BOMB.*", "80"},
+        {"BUCKET", "180"},
+        {"BUCKET_.*", "200"},
+        {"CHAVE1", "100"},
+        {"SELA|COLEIRA.*", "100"},
+        {"ENVIL", "550"},
+        {"FORNOAC.*", "400"},
+        {"FORNO.*", "50"},
+        {"BAU.*", "30"},
+        {"COFRE|ORESELLER|COPYER", "600"},
+        {"(CADEIRA|MESA|SOFA|CAMA|SLEEPINGBAG|PORTA|JANELA|FENCE|PLAT|VASO|NEW_VASO|QUADRO|LUMINARIA|LAREIRA|ESTATUA|POSTE|ARANDELA|ARMARIO|BIBLIOTECA|ESTANDE|ROLO|CASA_PALHA|CEMI).*", "15"},
+        {"TOCHA.*|L_.|ESCADA.*", "2"},
+    };
+    static final String[][] BLOCK_PRICES = {
+        {"BEDROCK.*", "20000"},
+        {"BLOCAO_DIAMANTE", "7200"},
+        {"BLOCAO_RUBY", "4500"},
+        {"BLOCAO_EMERALD", "3150"},
+        {"BLOCAO_GOLD", "1350"},
+        {"BLOCAO_IRON", "540"},
+        {"BLOCAO_BRONZE", "270"},
+        {"BLOCAO_CARVAO", "90"},
+        {"DIAMANTE.*", "700"},
+        {"RUBY.*", "450"},
+        {"EMERALD.*", "300"},
+        {"GOLD.*", "120"},
+        {"IRON.*", "50"},
+        {"BRONZE.*", "25"},
+        {"CARVAO.*", "10"},
+        {"ESCADA_(TERRA|PEDRA|COBLESTONE|PALHA|WOODPLANKS).*", "3"},
+        {"ESCADA_.*", "8"},
+        {"EXPLOSIVE_BLOCK", "100"},
+        {"(STICKY|SLIP)_BLOCK|TRAMPOLINE|SPONGE.*", "40"},
+        {"GLOW_STONE|MAGMA", "25"},
+        {"(PROC_WOOL|PAREDE).*", "8"},
+        {"(AREIA|SAND|BLACK_SAND|TERRA|GRAMA|BLOCO_TERRA|BLOCO_LAMA|DETALHE|FARMLAND).*", "1"},
+        {".*", "3"},
+    };
+
+    // asbob va sovutlar: material narxi (daraja bo'yicha) x sarflanadigan dona
+    static final String[] TOOL_TIERS = {"0", "1", "2", "3", "4", "4b", "4c", "5"};
+    static final int[] TOOL_UNIT = {4, 6, 30, 60, 150, 350, 500, 800};
+    static final String[] ARMOR_TIERS = {"0", "1", "2", "3", "3b", "3c", "4"};
+    static final int[] ARMOR_UNIT = {10, 30, 60, 150, 350, 500, 800};
+
+    static class Item {
+        int id, col, row, maxDur; double value, cost; boolean stair; boolean block; String name;
+    }
+    static class Cell {
+        Object slot; Item item; int qty;
+    }
+
+    Activity act;
+    Object game;
+    ClassLoader cl;
+    int blockId = -1;
+    boolean ready, errorShown;
+    volatile boolean open;
+    final List<Item> items = new ArrayList<Item>();
+    final ConcurrentLinkedQueue<Runnable> gameQueue = new ConcurrentLinkedQueue<Runnable>();
+    Bitmap terrain, itemAtlas;
+    Screen screen;
+    Item prize;
+    int prizeQty;
+    long prizeAt;
+
+    public void onLoad(Activity a) { act = a; }
+
+    public void onWorldEnter(Object renderer) {
+        gameQueue.clear();
+        prize = null;
+    }
+
+    public void onTick(Object renderer) {
+        try {
+            game = renderer;
+            if (!ready) init();
+            Runnable r;
+            while ((r = gameQueue.poll()) != null) r.run();
+            if (prize != null && System.currentTimeMillis() >= prizeAt) deliver();
+            if (!open && tapped()) show();
+        } catch (Throwable t) {
+            fail(t);
+        }
+    }
+
+    // ---------- reflection ----------
+    static Field field(Class<?> c, String n) throws Exception {
+        for (; c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField(n);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException e) { }
+        }
+        throw new NoSuchFieldException(n);
+    }
+    static Object get(Object o, String n) throws Exception {
+        return field(o.getClass(), n).get(o);
+    }
+    Object call(String cls, String name, Object... args) throws Exception {
+        for (Method m : cl.loadClass(P + cls).getDeclaredMethods()) {
+            if (m.getName().equals(name) && m.getParameterTypes().length == args.length) {
+                m.setAccessible(true);
+                return m.invoke(null, args);
+            }
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    void init() throws Exception {
+        cl = game.getClass().getClassLoader();
+        call("ModLoader", "ensure");
+        Map<?, ?> byKey = (Map<?, ?>) field(cl.loadClass(P + "ModLoader"), "byKey").get(null);
+        for (Object t : byKey.values()) {
+            if ("upgrader".equals(get(t, "key")) && "upgrader".equals(get(t, "mod")))
+                blockId = (Integer) get(t, "id");
+        }
+        for (Object id : (List<?>) call("ModCreative", "itemIds")) add((Integer) id, false);
+        for (Object id : (List<?>) call("ModCreative", "blockIds")) add((Integer) id, true);
+        for (Object t : byKey.values()) add((Integer) get(t, "id"), (Boolean) get(t, "block"));
+        Collections.sort(items, new Comparator<Item>() {
+            public int compare(Item a, Item b) { return Double.compare(a.cost, b.cost); }
+        });
+        Constructor<?> c = cl.loadClass(P + "StorageUI")
+                .getDeclaredConstructor(Activity.class, int.class, int.class);
+        c.setAccessible(true);
+        Object ui = c.newInstance(act, 0, 0);
+        Method atlas = ui.getClass().getDeclaredMethod("loadAtlas", boolean.class);
+        atlas.setAccessible(true);
+        terrain = (Bitmap) atlas.invoke(ui, true);
+        itemAtlas = (Bitmap) atlas.invoke(ui, false);
+        ready = true;
+    }
+
+    // narx: o'yin do'konining sotish narxi
+    Item add(int id, boolean block) {
+        Item old = find(id, block);
+        if (old != null || id == 0) return old;
+        try {
+            Item it = new Item();
+            it.id = id;
+            it.block = block;
+            it.value = it.cost = price(id, block);
+            Object row = call("StorageUI$Row", "raw", id, block, 1, 0, true);
+            it.col = (Integer) get(row, "col");
+            it.row = (Integer) get(row, "row");
+            it.name = (String) get(row, "name");
+            it.maxDur = (Integer) get(row, "maxDur");
+            it.stair = block && (Boolean) get(row, "escada");
+            items.add(it);
+            return it;
+        } catch (Exception e) {
+            android.util.Log.w("Upgrader", "skip " + id, e);
+            return null;
+        }
+    }
+
+    final Map<String, Double> prices = new HashMap<String, Double>();
+
+    double price(int id, boolean block) throws Exception {
+        if (prices.isEmpty()) {
+            loadPrices("OtherTipos", false);
+            loadPrices("BlocosTipos", true);
+        }
+        Double v = prices.get(block + ":" + id);
+        if (v != null) return v;
+        if (id == blockId) return 500;
+        // ro'yxatda yo'q: o'yin narxi, 100 dan oshmaydi
+        Method sell = cl.loadClass("com.fsilva.marcelo.lostminer.globalvalues.OtherTipos")
+                .getDeclaredMethod("precoToSell", int.class, boolean.class, int.class);
+        sell.setAccessible(true);
+        return Math.max(1, Math.min(100, (Float) sell.invoke(null, id, block, 1)));
+    }
+
+    void loadPrices(String cls, boolean block) throws Exception {
+        Field[] fields = cl.loadClass("com.fsilva.marcelo.lostminer.globalvalues." + cls)
+                .getDeclaredFields();
+        for (Field f : fields) {
+            if (f.getType() != int.class || !Modifier.isStatic(f.getModifiers())) continue;
+            double v = priceOf(f.getName(), block);
+            if (v <= 0) continue;
+            f.setAccessible(true);
+            String key = block + ":" + f.getInt(null);
+            Double old = prices.get(key);
+            if (old == null || v > old) prices.put(key, v);
+        }
+    }
+
+    static double priceOf(String name, boolean block) {
+        if (!block) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                    "(ESPADA|MACHADO|PICARETA|PA|CAPACETE|JAQUETA|CALCA)([0-5][bc]?)(_UP)?(_BROKEN)?")
+                    .matcher(name);
+            if (m.matches()) {
+                String kind = m.group(1);
+                boolean armor = kind.equals("CAPACETE") || kind.equals("JAQUETA")
+                        || kind.equals("CALCA");
+                int tier = Arrays.asList(armor ? ARMOR_TIERS : TOOL_TIERS).indexOf(m.group(2));
+                if (tier < 0) return 0;
+                int units = kind.equals("JAQUETA") ? 8 : kind.equals("CALCA") ? 7
+                        : kind.equals("CAPACETE") ? 5 : kind.equals("ESPADA") ? 2
+                        : kind.equals("PA") ? 1 : 3;
+                double v = units * (armor ? ARMOR_UNIT : TOOL_UNIT)[tier];
+                if (m.group(3) != null) v *= 1.5;
+                if (m.group(4) != null) v *= 0.3;
+                return Math.round(v);
+            }
+        }
+        for (String[] rule : block ? BLOCK_PRICES : ITEM_PRICES)
+            if (name.matches(rule[0])) return Double.parseDouble(rule[1]);
+        return 0;
+    }
+
+    static String num(double v) {
+        return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.US, "%.1f", v);
+    }
+
+    boolean tapped() throws Exception {
+        if (!(Boolean) get(game, "clique_upB") || !(Boolean) get(game, "um_clique")) return false;
+        if ((Integer) get(game, "last_interact_tipo") != blockId) return false;
+        int[] p = (int[]) get(game, "last_pos");
+        return p[0] == (Integer) get(game, "last_interact_i")
+                && p[1] == (Integer) get(game, "last_interact_j");
+    }
+
+    // ---------- inventory (faqat o'yin oqimida) ----------
+    Item find(int id, boolean block) {
+        for (Item i : items) if (i.id == id && i.block == block) return i;
+        return null;
+    }
+
+    List<Cell> snapshot() throws Exception {
+        Cell[] cells = new Cell[36];
+        int bag = 0;
+        for (Object s : (List<?>) call("StoragePlayer", "read", game, true)) {
+            int index = (Integer) get(s, "index");
+            int at = (Boolean) get(s, "hotbar") ? 27 + index : bag++;
+            if (at < 0 || at >= 36) continue;
+            Cell c = new Cell();
+            c.slot = s;
+            c.item = add((Integer) get(s, "id"), (Boolean) get(s, "block"));
+            c.qty = (Integer) get(s, "qty");
+            cells[at] = c;
+        }
+        return Arrays.asList(cells);
+    }
+
+    int total(Item it) throws Exception {
+        int n = 0;
+        for (Cell c : snapshot()) if (c != null && c.item == it) n += c.qty;
+        return n;
+    }
+
+    void refresh() {
+        try {
+            final List<Cell> cells = snapshot();
+            act.runOnUiThread(new Runnable() { public void run() {
+                if (screen != null) { screen.cells = cells; screen.invalidate(); }
+            }});
+        } catch (Throwable t) { fail(t); }
+    }
+
+    void bet(final Item from, final int slotAt, final int count,
+             final Item target, final int targetCount, final double chance) {
+        gameQueue.add(new Runnable() { public void run() {
+            try {
+                if (prize != null) return;
+                if (total(from) < count) { refresh(); return; }
+                List<Cell> cells = snapshot();
+                int left = count;
+                // avval tanlangan katakdan, keyin boshqalaridan olinadi
+                for (int k = -1; k < 36 && left > 0; k++) {
+                    int at = k < 0 ? slotAt : k;
+                    Cell c = cells.get(at);
+                    if (c == null || c.item != from || (k >= 0 && at == slotAt)) continue;
+                    left -= (Integer) call("StoragePlayer", "remove", game, c.slot,
+                            Math.min(left, c.qty));
+                }
+                if (left > 0) {
+                    give(from, count - left);
+                    refresh();
+                    return;
+                }
+                final boolean win = Math.random() < chance;
+                if (win) {
+                    prize = target;
+                    prizeQty = targetCount;
+                    prizeAt = System.currentTimeMillis() + 2600;
+                }
+                // yutsa strelka sariq yoyda, yutqazsa undan tashqarida to'xtaydi
+                final float stop = (float) (win ? Math.random() * chance
+                        : chance + Math.random() * (1 - chance));
+                act.runOnUiThread(new Runnable() { public void run() {
+                    if (screen != null) screen.spin(stop * 360f, win);
+                }});
+                refresh();
+            } catch (Throwable t) { fail(t); }
+        }});
+    }
+
+    void give(Item it, int count) throws Exception {
+        if (count <= 0) return;
+        int dur = it.maxDur > 0 ? it.maxDur : 0;
+        int before = total(it);
+        call("StoragePlayer", "give", game, it.id, it.block, count, dur, null);
+        int left = count - (total(it) - before);
+        if (left > 0)
+            call("StoragePlayer", "dropOnGround", game, it.id, it.block, left, dur, null);
+    }
+
+    void deliver() throws Exception {
+        Item it = prize;
+        prize = null;
+        give(it, prizeQty);
+        refresh();
+    }
+
+    void fail(final Throwable t) {
+        if (errorShown || act == null) return;
+        errorShown = true;
+        android.util.Log.e("Upgrader", "error", t);
+        act.runOnUiThread(new Runnable() { public void run() {
+            Toast.makeText(act, "Upgrader error: " + t, Toast.LENGTH_LONG).show();
+        }});
+    }
+
+    void show() throws Exception {
+        open = true;
+        final List<Cell> cells = snapshot();
+        act.runOnUiThread(new Runnable() { public void run() {
+            Dialog d = new Dialog(act);
+            d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            screen = new Screen(act, d);
+            screen.cells = cells;
+            d.setContentView(screen);
+            d.setOnDismissListener(new android.content.DialogInterface.OnDismissListener() {
+                public void onDismiss(android.content.DialogInterface x) { open = false; screen = null; }
+            });
+            d.show();
+            d.getWindow().setBackgroundDrawable(new ColorDrawable(0));
+            d.getWindow().setLayout(-1, -1);
+        }});
+    }
+
+    // ---------- oyna ----------
+    class Screen extends View {
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Dialog dialog;
+        List<Cell> cells;
+        Cell stake;
+        Item target;
+        float scale, ox, oy, angle, stop;
+        long spinStart;
+        double shownChance;
+        String result = "";
+        boolean picking;
+        int page;
+        int stakeQty = 1, targetQty = 1, stakeAt, stakeMax = 1;
+
+        Screen(Context c, Dialog d) {
+            super(c);
+            dialog = d;
+            p.setTypeface(Typeface.MONOSPACE);
+        }
+
+        double odds(Item t, int n) {
+            return Math.max(0.001, Math.min(0.9, 0.9 * stake.item.value * stakeQty / (t.cost * n)));
+        }
+
+        double chance() {
+            return stake == null || target == null ? 0 : odds(target, targetQty);
+        }
+
+        void stepper(Canvas c, float x, int count) {
+            String[] labels = {"-10", "-", "" + count, "+", "+10"};
+            for (int i = 0; i < 5; i++) {
+                if (i != 2) box(c, x + 4 + i * 26, 164, 24, 26, 0xff2b3143, 0xff454c63);
+                text(c, labels[i], x + 16 + i * 26, 182, i == 2 ? 15 : 11,
+                        i == 2 ? 0xffffe27a : 0xffffffff);
+            }
+        }
+
+        void spin(float deg, boolean win) {
+            stop = deg;
+            spinStart = System.currentTimeMillis();
+            result = win ? "YOU WON!" : "YOU LOST";
+            invalidate();
+        }
+
+        boolean spinning() { return System.currentTimeMillis() - spinStart < 2500; }
+
+        void box(Canvas c, float l, float t, float w, float h, int fill, int line) {
+            p.setStyle(Paint.Style.FILL); p.setColor(fill);
+            c.drawRect(l, t, l + w, t + h, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2); p.setColor(line);
+            c.drawRect(l, t, l + w, t + h, p);
+            p.setStyle(Paint.Style.FILL);
+        }
+
+        void text(Canvas c, String s, float x, float y, float size, int color) {
+            p.setTextSize(size); p.setColor(color); p.setTextAlign(Paint.Align.CENTER);
+            p.setFakeBoldText(true);
+            c.drawText(s, x, y, p);
+        }
+
+        void icon(Canvas c, Item it, float x, float y, float size) {
+            Bitmap b = it.block ? terrain : itemAtlas;
+            if (b == null || it.col < 0 || it.row < 0) return;
+            int t = b.getWidth() / (it.block ? 16 : 64);
+            p.setFilterBitmap(false);
+            p.setColor(0xffffffff);
+            c.save();
+            if (it.stair) {
+                // zina shakli: yuqori o'ng chorak kesib tashlanadi
+                Path shape = new Path();
+                shape.moveTo(x, y);
+                shape.lineTo(x + size / 2, y);
+                shape.lineTo(x + size / 2, y + size / 2);
+                shape.lineTo(x + size, y + size / 2);
+                shape.lineTo(x + size, y + size);
+                shape.lineTo(x, y + size);
+                shape.close();
+                c.clipPath(shape);
+            }
+            c.drawBitmap(b, new Rect(it.col * t, it.row * t, (it.col + 1) * t, (it.row + 1) * t),
+                    new RectF(x, y, x + size, y + size), p);
+            c.restore();
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            scale = Math.min(getWidth() / 488f, getHeight() / 409f) * 0.96f;
+            ox = (getWidth() - 488 * scale) / 2;
+            oy = (getHeight() - 409 * scale) / 2;
+            c.translate(ox, oy);
+            c.scale(scale, scale);
+
+            box(c, 2, 2, 484, 405, 0xff202533, 0xff0d0f16);
+            text(c, "ITEM UPGRADER", 244, 29, 24, 0xffffffff);
+            text(c, "X", 468, 27, 20, 0xffaab0c0);
+
+            for (int side = 0; side < 2; side++) {
+                float x = side == 0 ? 16 : 336;
+                box(c, x, 40, 136, 156, 0xff171b26, 0xff3a4054);
+                Item it = side == 0 ? (stake == null ? null : stake.item) : target;
+                if (it == null) {
+                    text(c, side == 0 ? "Select item" : "Target", x + 68, 122, 14, 0xff777f95);
+                } else {
+                    int n = side == 0 ? stakeQty : targetQty;
+                    icon(c, it, x + 50, 50, 36);
+                    text(c, it.name, x + 68, 112, 12, 0xffffffff);
+                    text(c, "Value: " + num((side == 0 ? it.value : it.cost) * n),
+                            x + 68, 140, 15, 0xffaab0c0);
+                    stepper(c, x, n);
+                }
+            }
+
+            // g'ildirak
+            double ch = spinStart > 0 ? shownChance : chance();
+            RectF ring = new RectF(182, 58, 306, 182);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(18); p.setColor(0xff151924);
+            c.drawOval(ring, p);
+            p.setColor(0xfff5b63c);
+            c.drawArc(ring, -90, (float) (360 * ch), false, p);
+            p.setStyle(Paint.Style.FILL);
+            long dt = System.currentTimeMillis() - spinStart;
+            if (spinStart > 0) {
+                float k = Math.min(1f, dt / 2500f);
+                float ease = 1 - (1 - k) * (1 - k) * (1 - k);
+                angle = (1440 + stop) * ease;
+            }
+            c.save();
+            c.rotate(angle, 244, 120);
+            Path arrow = new Path();
+            arrow.moveTo(236, 44); arrow.lineTo(252, 44); arrow.lineTo(244, 66); arrow.close();
+            p.setColor(0xffffe27a);
+            c.drawPath(arrow, p);
+            c.restore();
+            text(c, String.format(Locale.US, "%.2f%%", ch * 100), 244, 123, 22, 0xfff08a3c);
+            text(c, "chance", 244, 142, 14, 0xffaab0c0);
+            if (spinStart > 0 && !spinning()) text(c, result, 244, 201, 13, 0xffffe27a);
+
+            box(c, 16, 207, 236, 37, stake != null && target != null && !spinning()
+                    ? 0xffc9971f : 0xff5a5340, 0xfff5d060);
+            text(c, "UPGRADE", 134, 232, 17, 0xff1b1b1b);
+            String[] labels = {"x2", "x4", "x8", "30%", "50%", "70%"};
+            int[] colors = {-1, -1, -1, 0xffef5b50, 0xfff5c542, 0xff5fd36a};
+            for (int i = 0; i < 6; i++) {
+                box(c, 262 + i * 35.5f, 207, 33, 37, 0xff2b3143, 0xff454c63);
+                text(c, labels[i], 278.5f + i * 35.5f, 231, 13, colors[i]);
+            }
+
+            text(c, "Inventory", 148, 264, 14, 0xffaab0c0);
+            for (int i = 0; i < 36; i++) {
+                float x = 106 + (i % 9) * 30.5f;
+                float y = 270 + (i / 9) * 31 + (i >= 27 ? 6 : 0);
+                Cell cell = cells == null ? null : cells.get(i);
+                box(c, x, y, 30, 30, 0xff161a25, stake != null && cell != null
+                        && sameSlot(stake, cell) ? 0xfff5b63c : 0xff353b4f);
+                if (cell == null) continue;
+                if (cell.item == null) {
+                    text(c, "?", x + 15, y + 20, 14, 0xff555c70);
+                } else {
+                    icon(c, cell.item, x + 4, y + 4, 22);
+                    text(c, "" + cell.qty, x + 22, y + 28, 10, 0xffffffff);
+                }
+            }
+            if (picking) drawPicker(c);
+            if (spinStart > 0 && spinning()) postInvalidateDelayed(16);
+        }
+
+        // tikilgan buyumdan qimmatroq barcha buyumlar
+        List<Item> targets() {
+            List<Item> list = new ArrayList<Item>();
+            if (stake != null) list.addAll(items);
+            return list;
+        }
+
+        void drawPicker(Canvas c) {
+            box(c, 8, 40, 472, 361, 0xff171b26, 0xfff5b63c);
+            text(c, "Choose target", 150, 64, 15, 0xffffffff);
+            text(c, "Qty:", 285, 64, 13, 0xffaab0c0);
+            String[] q = {"-10", "-", "" + targetQty, "+", "+10"};
+            for (int k = 0; k < 5; k++) {
+                if (k != 2) box(c, 314 + k * 31, 45, 29, 25, 0xff2b3143, 0xff454c63);
+                text(c, q[k], 328.5f + k * 31, 63, 12, k == 2 ? 0xffffe27a : 0xffffffff);
+            }
+            List<Item> list = targets();
+            int pages = Math.max(1, (list.size() + 23) / 24);
+            page = Math.min(page, pages - 1);
+            for (int n = 0; n < 24 && page * 24 + n < list.size(); n++) {
+                Item i = list.get(page * 24 + n);
+                float x = 16 + (n % 6) * 76.5f, y = 74 + (n / 6) * 73;
+                box(c, x, y, 73, 70, 0xff202533, i == target ? 0xfff5b63c : 0xff3a4054);
+                icon(c, i, x + 22, y + 4, 28);
+                text(c, num(i.cost * targetQty), x + 36, y + 48, 12, 0xffaab0c0);
+                double ch = odds(i, targetQty);
+                text(c, String.format(Locale.US, "%.1f%%", ch * 100), x + 36, y + 64, 13, 0xfff08a3c);
+            }
+            text(c, "<<", 60, 388, 18, 0xffffffff);
+            text(c, (page + 1) + " / " + pages, 244, 388, 14, 0xffaab0c0);
+            text(c, ">>", 428, 388, 18, 0xffffffff);
+        }
+
+        boolean sameSlot(Cell a, Cell b) {
+            try {
+                return get(a.slot, "index").equals(get(b.slot, "index"))
+                        && get(a.slot, "hotbar").equals(get(b.slot, "hotbar"));
+            } catch (Exception e) { return false; }
+        }
+
+        // goal: umumiy qiymati shunga eng yaqin nishon
+        void pick(double goal) {
+            if (stake == null) return;
+            double best = Double.MAX_VALUE;
+            for (Item i : items) {
+                if (i.cost * targetQty <= stake.item.value * stakeQty) continue;
+                double diff = Math.abs(Math.log(i.cost * targetQty / goal));
+                if (diff < best) { best = diff; target = i; }
+            }
+        }
+
+        // bosilgan -10, -, +, +10 tugmasi bo'yicha yangi son
+        int step(int count, int button, int max) {
+            int[] by = {-10, -1, 0, 1, 10};
+            return Math.max(1, Math.min(max, count + by[Math.max(0, Math.min(4, button))]));
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            if (e.getAction() != MotionEvent.ACTION_UP) return true;
+            float x = (e.getX() - ox) / scale, y = (e.getY() - oy) / scale;
+            if (x > 445 && y < 40) { dialog.dismiss(); return true; }
+            if (spinStart > 0 && spinning()) return true;
+            if (picking) {
+                List<Item> list = targets();
+                if (y < 72 && x >= 314 && x < 469) {
+                    targetQty = step(targetQty, (int) ((x - 314) / 31), 64);
+                } else if (y >= 366) {
+                    int last = Math.max(0, (list.size() - 1) / 24);
+                    if (x < 160) page = Math.max(0, page - 1);
+                    else if (x > 328) page = Math.min(last, page + 1);
+                    else picking = false;
+                } else if (x >= 16 && x < 475 && y >= 74) {
+                    int n = page * 24 + (int) ((y - 74) / 73) * 6 + Math.min(5, (int) ((x - 16) / 76.5f));
+                    if (n < list.size()) {
+                        target = list.get(n);
+                        spinStart = 0;
+                        angle = 0;
+                        picking = false;
+                    }
+                } else {
+                    picking = false;
+                }
+            } else if (stake != null && y >= 160 && y < 196 && x > 16 && x < 152) {
+                stakeQty = step(stakeQty, (int) ((x - 20) / 26), stakeMax);
+                spinStart = 0;
+                angle = 0;
+            } else if (target != null && y >= 160 && y < 196 && x > 336 && x < 472) {
+                targetQty = step(targetQty, (int) ((x - 340) / 26), 64);
+                spinStart = 0;
+                angle = 0;
+            } else if (x > 336 && x < 472 && y > 40 && y < 196) {
+                picking = stake != null;
+                page = 0;
+            } else if (y > 207 && y < 244) {
+                if (x > 16 && x < 252 && stake != null && target != null) {
+                    shownChance = chance();
+                    spinStart = 0;
+                    bet(stake.item, stakeAt, stakeQty, target, targetQty, shownChance);
+                    stake = null;
+                } else if (x >= 262 && x < 475 && stake != null) {
+                    int i = Math.min(5, (int) ((x - 262) / 35.5f));
+                    double v = stake.item.value * stakeQty;
+                    double[] goals = {v * 2, v * 4, v * 8, v * 3, v * 1.8, v * 0.9 / 0.7};
+                    pick(goals[i]);
+                }
+            } else if (y > 270 && x > 106 && x < 381 && cells != null) {
+                int col = (int) ((x - 106) / 30.5f);
+                int row = y >= 369 ? 3 : (int) ((y - 270) / 31);
+                int at = row * 9 + col;
+                if (col < 9 && at < 36 && cells.get(at) != null && cells.get(at).item != null) {
+                    stake = cells.get(at);
+                    spinStart = 0;
+                    angle = 0;
+                    stakeAt = at;
+                    stakeQty = 1;
+                    int have = 0;
+                    for (Cell k : cells) if (k != null && k.item == stake.item) have += k.qty;
+                    stakeMax = Math.max(1, Math.min(64, have));
+                }
+            }
+            invalidate();
+            return true;
+        }
+    }
+}
